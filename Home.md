@@ -2,8 +2,10 @@
 
 ## Problema 1: Desarrollo de un agente de búsqueda
 
-### 1. Descripción del Problema
-Inspirados en el clásico juego **Bad Ice Cream (Friv)**, planteamos un entorno simplificado basado en una **matriz** donde:
+### Paso 1: Selección del problema
+**Título:** Agente que navega automáticamente hacia frutas en un grid con celdas de hielo (rompibles).
+  
+  Inspirados en el clásico juego **Bad Ice Cream (Friv)**, planteamos un entorno simplificado basado en una **matriz** donde:
 
 - El **jugador** se mueve automáticamente hacia la fruta más cercana.  
 - Se utiliza el algoritmo **A\*** para encontrar el camino más corto.  
@@ -13,75 +15,134 @@ Inspirados en el clásico juego **Bad Ice Cream (Friv)**, planteamos un entorno 
 
 Este escenario nos permite modelar un **agente de búsqueda informado** donde las decisiones dependen de los costos de movimiento y del uso de heurísticas.
 
+**Descripción:**  
+En un tablero 20×20, el jugador (agente) debe llegar a una fruta. Existen:
+
+- **Celdas libres (costo 1)**.
+- **Celdas de hielo (costo 2)**: se pueden atravesar, pero al pisarlas **se rompen** y pasan a ser libres.  
+Cada vez que se recoge una fruta, aparece otra fruta en una celda libre aleatoria y el agente vuelve a planificar.
+
+**Objetivo:** Minimizar el **costo total** (suma de costos por paso considerando penalización por hielo) hasta la fruta, repetir para varias frutas y registrar métricas.
+
 ---
 
-### 2. Representación del Estado
-Un estado se define como una tupla:
-```cmd
-S = (pos_jugador, pos_fruta, mapa)
+### Paso 2: Justificación del algoritmo
+
+### Comparación de Algoritmos
+
+| Criterio              | BFS (Breadth First Search)                                | A* Search (con heurística Manhattan)                  |
+|-----------------------|-----------------------------------------------------------|-------------------------------------------------------|
+| **Completitud**       | ✔ Siempre encuentra una solución si existe.               | ✔ Siempre encuentra una solución si existe.           |
+| **Optimalidad**       | ✔ Garantiza la solución óptima solo si todos los costos son iguales. | ✔ Garantiza la solución óptima con heurística admisible (Manhattan). |
+| **Complejidad en memoria** | 🚨 Alta: almacena todos los nodos a nivel, lo que crece exponencialmente. | ⚡ Más eficiente: expande solo nodos prometedores gracias a la heurística. |
+| **Complejidad temporal**   | 🚨 Exponencial en el peor caso.                      | ⚡ Menor que BFS: guiada por la heurística, evita explorar rutas irrelevantes. |
+| **Escenarios con hielo**   | ❌ No distingue entre romper hielo o rodear (mal rendimiento). | ✔ Evalúa costos (1 vs 2) y decide romper o rodear de forma inteligente. |
+| **Adecuado para el juego** | ❌ Poco práctico: demasiado lento y consume memoria. | ✅ Ideal: rápido, óptimo y maneja diferentes costos de movimiento. |
+
+👉 **Conclusión:**  
+Elegimos **A\*** porque:
+- Es **óptimo** (encuentra siempre el camino más barato).  
+- Maneja distintos **costos de acción** (caminar o romper hielo).  
+- Requiere **menos memoria y tiempo** que BFS en este entorno.  
+- La heurística Manhattan es **admisible y consistente**, garantizando eficiencia.  
+
+
+---
+
+### Paso 3: Definición del espacio de estados
+
+**States (estados)**  
+Un estado se representa como la posición del agente en el grid:
+```text
+state = (x, y)
+```
+> El mapa `grid[y][x]` mantiene la distribución actual de celdas (0 = libre, 1 = hielo). Al pisar hielo, esa celda se vuelve 0.
+
+**Actions (acciones)**  
+Movimiento a vecinos en 4 direcciones:
+```python
+ACTIONS = [(0,1), (0,-1), (1,0), (-1,0)]  # DOWN, UP, RIGHT, LEFT
 ```
 
- **pos_jugador**: coordenadas actuales del jugador.  
-- **pos_fruta**: coordenadas de la fruta objetivo.  
-- **mapa**: matriz con casillas libres, bloques de hielo y paredes.  
+**Result (modelo de transición)**  
+```python
+def result(state, action):
+    x, y = state
+    dx, dy = action
+    return (x + dx, y + dy)
+```
+
+**Action cost (costo de acción)**  
+```python
+def action_cost(state, action, grid):
+    x, y = result(state, action)
+    if 0 <= x < COLS and 0 <= y < ROWS:
+        return ICE_COST if grid[y][x] == 1 else 1
+    return float("inf")  # movimiento inválido
+```
+- Mover a **libre**: costo 1  
+- Mover a **hielo**: costo `ICE_COST` (= 2 en esta implementación)
+
+**Esquema del espacio de estados (ejemplo ASCII)**  
+```text
+. . . # . . . . . .
+. # . # . . . # . .
+. # . . . # . # . .
+. # # # . # . . . .
+. . . F . . # # # .
+. # . . . . . . . .
+. # # # # . . # . .
+. . . . . . . # . .
+. S . . . . . # . .
+. . . . . . . . . .
+Leyenda: S = Start (agente), F = Fruta, . = libre, # = hielo
+```
 
 ---
 
-### 3. Operadores de Estado
-- **Moverse**: arriba, abajo, izquierda, derecha (costo = 1).  
-- **Romper hielo**: permite atravesar un bloque (costo = 3).  
-- **Recolectar fruta**: finaliza el objetivo actual.  
+### Paso 4: Diseño de la heurística
 
----
+**Heurística (Manhattan):**
+```text
+h(n) = |x_n - x_goal| + |y_n - y_goal|
+```
 
-### 4. Función de Costo
-C(acción) =
-1 -> si se mueve a una celda vacía
-3 -> si debe romper un bloque de hielo
-
-yaml
-Copiar
-Editar
-
----
-
-### 5. Estrategia de Búsqueda
-Usamos **A\*** con heurística de distancia Manhattan:
-
-h(n) = |x_jugador - x_fruta| + |y_jugador - y_fruta|
-
-yaml
-Copiar
-Editar
-
-Esto asegura encontrar el camino más corto considerando los costos de movimiento.
-
----
-
-### 6. Ejecución del Agente
-Ejemplo de movimientos impresos en consola:
-
+**Origen:** distancia en grid con 4 movimientos.  
+**Admisible:** Sí. No sobrestima el costo real porque el mínimo costo por paso es 1 y el hielo solo **aumenta** el costo.  
+**Consistente:** Sí. Para cualquier transición 
 ```cmd
-Jugador en (0,0)
-Fruta en (3,4)
-Camino encontrado: [(0,0), (1,0), (2,0), (2,1), (3,1), (3,2), (3,3), (3,4)]
-Acciones: Abajo → Abajo → Derecha → Abajo → Derecha → Derecha → Derecha
-Fruta recolectada!
-Nueva fruta en (5,2)
-7. Resultados Experimentales
-Métricas consideradas:
-Número de nodos explorados.
+h(n) <= c(n, n') + h(n')    donde   c(n,n') >= 1
+``` 
+y la Manhattan disminuye como mucho 1 por paso.
 
-Costo del camino.
+---
 
-Comparación entre caminos con y sin romper hielo.
+### Presentación de resultados
 
-Ejemplo de tabla de resultados simulados:
+**Qué reportamos por fruta:**
+- **Camino encontrado**  
+- **Número de nodos explorados**  
+- **Tiempo de ejecución (ms)**  
+- **Costo total del camino**  
 
-Escenario	Nodos Explorados	Costo Total
-Libre	20	8
-Con Hielo	45	15
-Con Mucho Hielo	120	34
+**Ejemplo salida en consola:**
+```cmd
+Fruit #1 | Cost=6 | Explored nodes=7 | Time=0.08 ms
+Path: [(5, 4), (4, 4), (3, 4), (2, 4), (1, 4), (0, 4)]
 
-Ejemplo de gráfico (renderizado externo con R/Python):
+Fruit #2 | Cost=6 | Explored nodes=11 | Time=0.20 ms
+Path: ...
+```
+
+---
+
+## Conclusiones
+- **A*** es completo y óptimo con heurística Manhattan (admisible/consistente).  
+- El **costo de romper hielo** introduce decisiones interesantes (romper vs rodear).  
+- La **instrumentación** permite evaluar calidad del plan (costo) y eficiencia (nodos, tiempo).  
+
+
+---
+
+
 
