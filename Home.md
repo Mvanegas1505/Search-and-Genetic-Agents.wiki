@@ -144,40 +144,41 @@ Path: ...
 
 ---
 
-# Descripción del problema 2
+## Problema 2
+### 1. Descripción del problema 2
 
 El problema consiste en diseñar un plan de entrenamientos semanales o mensuales que combine diferentes tipos de actividades físicas, como fuerza, cardio, descanso activo y técnicas específicas del deporte. La planificación debe maximizar el rendimiento deportivo, evitar el sobreentrenamiento y adaptarse a las restricciones de tiempo disponibles, niveles de fatiga acumulada y metas individuales.
 
-2. Tipo de problema
+### 2. Tipo de problema
 
 Este es un problema de planificación, ya que se debe decidir qué hacer (tipo de entrenamiento) y cuándo hacerlo (distribución semanal/mensual) para cumplir con objetivos de mejora de rendimiento.
 
-3. Por qué usar un algoritmo genético
+### 3. Por qué usar un algoritmo genético
 
 Un algoritmo genético es adecuado porque el espacio de posibles combinaciones de entrenamientos es muy grande (diferentes ejercicios, días, intensidades y descansos). Además, existen restricciones complejas (no repetir grupos musculares en días consecutivos, alternar descanso, combinar cardio con fuerza, etc.) y múltiples objetivos (rendimiento, recuperación, diversidad de rutinas). Los algoritmos genéticos permiten explorar soluciones de forma eficiente, encontrando planes equilibrados que cumplan con las restricciones y optimicen el rendimiento.
 
-4. Representación de una solución (cromosoma) y evaluación (fitness)
+### 4. Representación de una solución (cromosoma) y evaluación (fitness)
 
-Cromosoma: Una posible solución se puede representar como un arreglo de tamaño 7 (una semana), donde cada gen indica el tipo de entrenamiento asignado a un día (por ejemplo: [Fuerza, Cardio, Descanso, Fuerza, Cardio, Técnica, Descanso]).
+* Cromosoma: Una posible solución se puede representar como un arreglo de tamaño 7 (una semana), donde cada gen indica el tipo de entrenamiento asignado a un día (por ejemplo: [Fuerza, Cardio, Descanso, Fuerza, Cardio, Técnica, Descanso]).
 
-Función de fitness: La calidad del plan se evalúa según criterios como:
+* Función de fitness: La calidad del plan se evalúa según criterios como:
 
-No repetir el mismo grupo muscular en días consecutivos.
+* No repetir el mismo grupo muscular en días consecutivos.
 
-Mantener un balance entre fuerza, cardio y descanso.
+* Mantener un balance entre fuerza, cardio y descanso.
 
-Cumplir con un número mínimo de sesiones de cada tipo.
+* Cumplir con un número mínimo de sesiones de cada tipo.
 
-Evitar sobrecargas (por ejemplo, máximo 5 días intensos seguidos).
+* Evitar sobrecargas (por ejemplo, máximo 5 días intensos seguidos).
 
-5. Elementos del algoritmo genético
+### 5. Elementos del algoritmo genético
 
-Selección: Se eligen los planes con mejor puntaje de fitness para generar nuevas soluciones (ej. selección por torneo).
+* Selección: Se eligen los planes con mejor puntaje de fitness para generar nuevas soluciones (ej. selección por torneo).
 
-Cruce: Se combinan dos planes intercambiando partes de su secuencia de días (ej. los primeros 3 días de un cromosoma y los últimos 4 de otro).
+* Cruce: Se combinan dos planes intercambiando partes de su secuencia de días (ej. los primeros 3 días de un cromosoma y los últimos 4 de otro).
 
-Mutación: Se modifica aleatoriamente un día del plan (por ejemplo, cambiar un día de fuerza por cardio) para mantener la diversidad en la población.
+* Mutación: Se modifica aleatoriamente un día del plan (por ejemplo, cambiar un día de fuerza por cardio) para mantener la diversidad en la población.
 
-Criterio de parada: El algoritmo termina cuando se alcanza un número fijo de generaciones o cuando no hay mejora significativa en la calidad de las soluciones después de varias iteraciones.
+* Criterio de parada: El algoritmo termina cuando se alcanza un número fijo de generaciones o cuando no hay mejora significativa en la calidad de las soluciones después de varias iteraciones.
 
 
